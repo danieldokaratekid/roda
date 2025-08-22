@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: IA no Cotidiano</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        .option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Header -->
+        <header class="text-center mb-12 fade-in">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600 mb-4">
+                <i class="fas fa-robot mr-3"></i>Quiz IA no Cotidiano
+            </h1>
+            <p class="text-lg text-gray-600">Teste seus conhecimentos sobre como a Inteligência Artificial está presente no dia a dia das pessoas</p>
+        </header>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="bg-white rounded-xl shadow-xl overflow-hidden fade-in">
+            <!-- Start Screen -->
+            <div id="start-screen" class="p-8 text-center">
+                <div class="mb-8">
+                    <img src="https://img.icons8.com/color/96/000000/artificial-intelligence.png" alt="IA" class="mx-auto h-32 pulse"/>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Pronto para começar?</h2>
+                <p class="text-gray-600 mb-8">Este quiz contém 10 perguntas sobre como a IA está transformando nosso cotidiano. Você consegue acertar todas?</p>
+                <button id="start-btn" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-3 px-8 rounded-full hover:from-blue-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 shadow-lg">
+                    Começar Quiz <i class="fas fa-play ml-2"></i>
+                </button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden p-6 md:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="text-sm font-medium text-gray-500">
+                        Pergunta <span id="question-counter">1</span>/10
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 ml-4">
+                        <div id="progress-bar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-2.5 rounded-full" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <h2 id="question" class="text-xl md:text-2xl font-bold text-gray-800 mb-8"></h2>
+
+                <div id="options" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <!-- Options will be inserted here by JavaScript -->
+                </div>
+
+                <div class="flex justify-between items-center">
+                    <div id="feedback" class="text-lg font-medium hidden"></div>
+                    <button id="next-btn" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-2 px-6 rounded-full hover:from-blue-600 hover:to-purple-700 transition-all duration-300 hidden">
+                        Próxima <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="hidden p-8 text-center">
+                <div class="mb-8">
+                    <img id="result-image" src="https://img.icons8.com/color/96/000000/trophy.png" alt="Resultado" class="mx-auto h-32"/>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Quiz Concluído!</h2>
+                <p id="result-message" class="text-xl text-gray-600 mb-6">Você acertou <span id="score" class="font-bold text-blue-600">0</span> de 10 perguntas!</p>
+                <div class="mb-8">
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div id="score-bar" class="bg-gradient-to-r from-blue-500 to-purple-600 h-4 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="flex justify-center space-x-4">
+                    <button id="restart-btn" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-2 px-6 rounded-full hover:from-blue-600 hover:to-purple-700 transition-all duration-300">
+                        Jogar Novamente <i class="fas fa-redo ml-2"></i>
+                    </button>
+                    <button id="share-btn" class="bg-gray-200 text-gray-800 font-bold py-2 px-6 rounded-full hover:bg-gray-300 transition-all duration-300">
+                        Compartilhar <i class="fas fa-share-alt ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center mt-12 text-gray-500 text-sm">
+            <p>Desenvolvido com <i class="fas fa-heart text-red-500"></i> para amantes de tecnologia</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Quiz questions
+            const questions = [
+                {
+                    question: "Qual desses assistentes virtuais é alimentado por IA?",
+                    options: [
+                        "Siri, da Apple",
+                        "Alexa, da Amazon",
+                        "Google Assistant",
+                        "Todos os mencionados"
+                    ],
+                    answer: 3,
+                    explanation: "Todos esses assistentes virtuais utilizam IA para entender e responder a comandos de voz, aprender com as interações dos usuários e fornecer respostas personalizadas."
+                },
+                {
+                    question: "Como a IA é usada nas redes sociais como Facebook e Instagram?",
+                    options: [
+                        "Para reconhecimento facial em fotos",
+                        "Para personalizar o feed de notícias",
+                        "Para filtrar conteúdo inadequado",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "As redes sociais utilizam IA de diversas formas: reconhecimento facial para marcação de fotos, algoritmos que personalizam o feed baseado em interesses, e sistemas que identificam e filtram conteúdo inapropriado automaticamente."
+                },
+                {
+                    question: "Qual destes serviços de streaming utiliza IA para recomendar conteúdos?",
+                    options: [
+                        "Netflix",
+                        "Spotify",
+                        "YouTube",
+                        "Todos os mencionados"
+                    ],
+                    answer: 3,
+                    explanation: "Todos esses serviços usam algoritmos de IA para analisar seus hábitos de consumo e recomendar músicas, vídeos ou filmes que provavelmente você vai gostar."
+                },
+                {
+                    question: "Nos aplicativos de navegação como Waze e Google Maps, a IA é usada principalmente para:",
+                    options: [
+                        "Prever o tráfego e sugerir rotas mais rápidas",
+                        "Reconhecer placas de trânsito em tempo real",
+                        "Alertar sobre radares e fiscalização",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "Aplicativos de navegação utilizam IA para todas essas funções: analisar dados em tempo real para prever tráfego, reconhecer objetos nas estradas através da câmera, e alertar sobre possíveis problemas no caminho."
+                },
+                {
+                    question: "Nos serviços bancários, onde a IA está sendo aplicada?",
+                    options: [
+                        "Chatbots para atendimento ao cliente",
+                        "Detecção de fraudes em transações",
+                        "Análise de crédito para empréstimos",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "Os bancos estão usando IA em várias áreas: chatbots para atendimento 24/7, sistemas que detectam transações suspeitas em milissegundos, e algoritmos que avaliam risco de crédito com mais precisão."
+                },
+                {
+                    question: "Nos smartphones modernos, a IA é usada principalmente para:",
+                    options: [
+                        "Melhorar a qualidade das fotos",
+                        "Otimizar o consumo de bateria",
+                        "Reconhecimento de voz e facial",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "A IA nos smartphones atua em várias frentes: processamento de imagens para fotos melhores, gestão inteligente de recursos para economizar bateria, e sistemas de segurança biométricos."
+                },
+                {
+                    question: "Qual destas tecnologias de IA está presente em muitos carros modernos?",
+                    options: [
+                        "Assistentes de estacionamento automático",
+                        "Sistemas de detecção de pedestres",
+                        "Piloto automático em rodovias",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "Carros modernos estão incorporando várias tecnologias de IA, desde sistemas que ajudam a estacionar até recursos avançados de direção semi-autônoma e detecção de obstáculos."
+                },
+                {
+                    question: "Nos supermercados, como a IA está sendo implementada?",
+                    options: [
+                        "Caixas automáticos sem atendente",
+                        "Sistemas que sugerem produtos baseados em compras anteriores",
+                        "Estoque automatizado que prevê demanda",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "Supermercados estão usando IA para melhorar a experiência do cliente (com caixas automáticos e recomendações personalizadas) e otimizar operações (com sistemas de gestão de estoque inteligente)."
+                },
+                {
+                    question: "Na área da saúde, a IA está sendo usada para:",
+                    options: [
+                        "Auxiliar no diagnóstico de doenças",
+                        "Analisar exames de imagem como raio-X",
+                        "Monitorar pacientes em tempo real",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "A IA na saúde está revolucionando desde o diagnóstico (com sistemas que identificam padrões em exames) até o tratamento (com monitoramento contínuo de pacientes e alertas precoces para problemas)."
+                },
+                {
+                    question: "Nos e-commerces como Amazon e Mercado Livre, a IA é usada principalmente para:",
+                    options: [
+                        "Recomendar produtos personalizados",
+                        "Otimizar preços dinamicamente",
+                        "Prever demanda e gerenciar estoque",
+                        "Todas as alternativas"
+                    ],
+                    answer: 3,
+                    explanation: "Grandes e-commerces utilizam IA intensamente para personalizar recomendações, ajustar preços em tempo real conforme a demanda, e gerenciar estoques de forma eficiente em escala global."
+                }
+            ];
+
+            // DOM Elements
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const resultsScreen = document.getElementById('results-screen');
+            const startBtn = document.getElementById('start-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const restartBtn = document.getElementById('restart-btn');
+            const shareBtn = document.getElementById('share-btn');
+            const questionElement = document.getElementById('question');
+            const optionsElement = document.getElementById('options');
+            const feedbackElement = document.getElementById('feedback');
+            const questionCounter = document.getElementById('question-counter');
+            const progressBar = document.getElementById('progress-bar');
+            const scoreElement = document.getElementById('score');
+            const scoreBar = document.getElementById('score-bar');
+            const resultMessage = document.getElementById('result-message');
+            const resultImage = document.getElementById('result-image');
+
+            // Quiz variables
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let quizCompleted = false;
+
+            // Start Quiz
+            startBtn.addEventListener('click', startQuiz);
+            restartBtn.addEventListener('click', startQuiz);
+
+            // Next Question
+            nextBtn.addEventListener('click', () => {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    showQuestion();
+                } else {
+                    showResults();
+                }
+            });
+
+            // Share Results
+            shareBtn.addEventListener('click', () => {
+                const shareText = `Acabei de jogar o Quiz sobre IA no Cotidiano e acertei ${score} de 10 perguntas! 🚀`;
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Quiz IA no Cotidiano',
+                        text: shareText,
+                        url: window.location.href
+                    }).catch(err => {
+                        console.log('Erro ao compartilhar:', err);
+                        copyToClipboard(shareText);
+                    });
+                } else {
+                    copyToClipboard(shareText);
+                }
+            });
+
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Resultado copiado para a área de transferência! Cole nas suas redes sociais.');
+                }).catch(err => {
+                    console.log('Erro ao copiar:', err);
+                    prompt('Copie o texto abaixo para compartilhar:', text);
+                });
+            }
+
+            function startQuiz() {
+                currentQuestionIndex = 0;
+                score = 0;
+                quizCompleted = false;
+                
+                startScreen.classList.add('hidden');
+                resultsScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                
+                showQuestion();
+            }
+
+            function showQuestion() {
+                const question = questions[currentQuestionIndex];
+                questionElement.textContent = question.question;
+                questionCounter.textContent = currentQuestionIndex + 1;
+                progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+                
+                optionsElement.innerHTML = '';
+                nextBtn.classList.add('hidden');
+                feedbackElement.classList.add('hidden');
+                
+                question.options.forEach((option, index) => {
+                    const optionElement = document.createElement('button');
+                    optionElement.className = 'option bg-white border border-gray-200 rounded-lg p-4 text-left hover:border-blue-300 transition-all duration-200 shadow-sm';
+                    optionElement.innerHTML = `
+                        <span class="font-medium text-gray-700">${String.fromCharCode(65 + index)}.</span>
+                        <span class="ml-2 text-gray-700">${option}</span>
+                    `;
+                    
+                    optionElement.addEventListener('click', () => selectAnswer(index));
+                    optionsElement.appendChild(optionElement);
+                });
+            }
+
+            function selectAnswer(selectedIndex) {
+                const question = questions[currentQuestionIndex];
+                const options = Array.from(document.querySelectorAll('.option'));
+                
+                // Disable all options
+                options.forEach(option => {
+                    option.disabled = true;
+                });
+                
+                // Mark correct answer
+                options[question.answer].classList.add('bg-green-100', 'border-green-400');
+                
+                // Check if answer is correct
+                if (selectedIndex === question.answer) {
+                    options[selectedIndex].classList.add('bg-green-100', 'border-green-400');
+                    feedbackElement.textContent = `✅ Correto! ${question.explanation}`;
+                    feedbackElement.className = 'text-lg font-medium text-green-600';
+                    score++;
+                } else {
+                    options[selectedIndex].classList.add('bg-red-100', 'border-red-400');
+                    feedbackElement.textContent = `❌ Incorreto. ${question.explanation}`;
+                    feedbackElement.className = 'text-lg font-medium text-red-600';
+                }
+                
+                feedbackElement.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+            }
+
+            function showResults() {
+                quizScreen.classList.add('hidden');
+                resultsScreen.classList.remove('hidden');
+                
+                scoreElement.textContent = score;
+                scoreBar.style.width = `${(score / questions.length) * 100}%`;
+                
+                // Custom result message based on score
+                if (score === questions.length) {
+                    resultMessage.textContent = `Perfeito! Você acertou todas as ${score} perguntas! 🎉`;
+                    resultImage.src = "https://img.icons8.com/color/96/000000/trophy.png";
+                } else if (score >= questions.length * 0.7) {
+                    resultMessage.textContent = `Ótimo! Você acertou ${score} de 10 perguntas! 👏`;
+                    resultImage.src = "https://img.icons8.com/color/96/000000/medal2.png";
+                } else if (score >= questions.length * 0.4) {
+                    resultMessage.textContent = `Bom! Você acertou ${score} de 10 perguntas. 😊`;
+                    resultImage.src = "https://img.icons8.com/color/96/000000/ok.png";
+                } else {
+                    resultMessage.textContent = `Você acertou ${score} de 10 perguntas. Que tal tentar novamente? 🤔`;
+                    resultImage.src = "https://img.icons8.com/color/96/000000/thinking-face.png";
+                }
+            }
+        });
+    </script>
+</body>
+</html>
